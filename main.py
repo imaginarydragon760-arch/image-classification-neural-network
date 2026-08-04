@@ -423,32 +423,32 @@ for epoch in range(epochs):
     print(f"Epoch {epoch+1:2d}/{epochs}   Loss = {total_loss:.4f}")
 
 print("\nTraining Completed Successfully!")
-# # =====================================================
-# # Testing
-# # =====================================================
+# =====================================================
+# Testing
+# =====================================================
  
-# correct = 0
-# total = len(test_data[0])
-# for image, label in zip(test_data[0], test_data[1]):
-#     x = image.reshape(784, 1)
+correct = 0
+total = len(test_data[0])
+for image, label in zip(test_data[0], test_data[1]):
+    x = image.reshape(784, 1)
 
-#     # Forward Propagation
-#     z_hidden = np.dot(weights_input_hidden, x) + bias_hidden
-#     a_hidden = sigmoid(z_hidden)
+    # Forward Propagation
+    z_hidden = np.dot(weights_input_hidden, x) + bias_hidden
+    a_hidden = sigmoid(z_hidden)
 
-#     z_output = np.dot(weights_hidden_output, a_hidden) + bias_output
-#     a_output = sigmoid(z_output)
+    z_output = np.dot(weights_hidden_output, a_hidden) + bias_output
+    a_output = sigmoid(z_output)
 
-#     prediction = np.argmax(a_output)
+    prediction = np.argmax(a_output)
 
-#     if prediction == label:
-#         correct += 1
-#     accuracy = (correct / total) * 100
+    if prediction == label:
+        correct += 1
+    accuracy = (correct / total) * 100
 
-# print("\nTesting Complete")
-# print(f"Correct Predictions : {correct}")
-# print(f"Total Images        : {total}")
-# print(f"Accuracy            : {accuracy:.2f}%")
+print("\nTesting Complete")
+print(f"Correct Predictions : {correct}")
+print(f"Total Images        : {total}")
+print(f"Accuracy            : {accuracy:.2f}%")
 
 #------------------Test on Original Images---------------------------
 correct = 0
@@ -464,48 +464,63 @@ print("Original Accuracy:",
       100 * correct / len(test_data[0]))
 
 #------------------Test on Noisy Images---------------------------
-correct = 0
+noise_levels = [0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
 
-for image, label in zip(test_data[0], test_data[1]):
+for sigma in noise_levels:
 
-    noisy = add_gaussian_noise(image)
+    correct = 0
 
-    prediction = predict(noisy)
+    for image, label in zip(test_data[0], test_data[1]):
 
-    if prediction == label:
-        correct += 1
+        noisy = add_gaussian_noise(image, sigma)
 
-print("Noise Accuracy:",
-      100 * correct / len(test_data[0]))
+        prediction = predict(noisy)
+
+        if prediction == label:
+            correct += 1
+
+    accuracy = 100 * correct / len(test_data[0])
+
+    print(f"Noise σ={sigma:.2f} : {accuracy:.2f}%")
 
 #-------------------Test with Increased Brightness---------------------------
-correct = 0
+brightness_levels = [0.1, 0.2, 0.3, 0.4, 0.5]
 
-for image, label in zip(test_data[0], test_data[1]):
+for amount in brightness_levels:
 
-    bright = increase_brightness(image)
+    correct = 0
 
-    prediction = predict(bright)
+    for image, label in zip(test_data[0], test_data[1]):
 
-    if prediction == label:
-        correct += 1
+        bright = increase_brightness(image, amount)
 
-print("Bright Accuracy:",
-      100 * correct / len(test_data[0]))
+        prediction = predict(bright)
+
+        if prediction == label:
+            correct += 1
+
+    accuracy = 100 * correct / len(test_data[0])
+
+    print(f"Brightness +{amount*100:.0f}% : {accuracy:.2f}%")
 #-------------------Test with Decreased Brightness---------------------------
-correct = 0
+brightness_levels = [0.1, 0.2, 0.3, 0.4, 0.5]
 
-for image, label in zip(test_data[0], test_data[1]):
+for amount in brightness_levels:
 
-    dark = decrease_brightness(image)
+    correct = 0
 
-    prediction = predict(dark)
+    for image, label in zip(test_data[0], test_data[1]):
 
-    if prediction == label:
-        correct += 1
+        bright = decrease_brightness(image, amount)
 
-print("Dark Accuracy:",
-      100 * correct / len(test_data[0]))
+        prediction = predict(bright)
+
+        if prediction == label:
+            correct += 1
+
+    accuracy = 100 * correct / len(test_data[0])
+
+    print(f"Brightness -{amount*100:.0f}% : {accuracy:.2f}%")
 index = 0
 
 plt.figure(figsize=(10,2))
@@ -518,4 +533,4 @@ plt.subplot(1,2,2)
 plt.imshow(add_gaussian_noise(test_data[0][index]).reshape(28,28), cmap="gray")
 plt.title("Noise")
 
-plt.show()
+#plt.show()
